@@ -1,17 +1,28 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Security Scanner</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Security Verification</title>
 
 <style>
+*{
+    box-sizing:border-box;
+}
+
 body{
     margin:0;
-    background:black;
+    background:#000;
     color:#00ff00;
     font-family:Consolas,monospace;
     text-align:center;
     font-size:24px;
+}
+
+h1{
+    margin-top:20px;
+    font-size:42px;
+    text-shadow:0 0 10px #00ff00;
 }
 
 video{
@@ -19,32 +30,59 @@ video{
     max-width:450px;
     margin-top:20px;
     border:2px solid #00ff00;
+    box-shadow:0 0 15px #00ff00;
+}
+
+.progress{
+    width:90%;
+    max-width:500px;
+    height:30px;
+    border:2px solid #00ff00;
+    margin:25px auto;
+}
+
+.bar{
+    width:0%;
+    height:100%;
+    background:#00ff00;
+    transition:width .08s linear;
 }
 
 #terminal{
     width:90%;
     max-width:700px;
     margin:auto;
-    margin-top:20px;
     text-align:left;
+    line-height:1.8;
+    font-size:24px;
     white-space:pre-line;
 }
 
-.progress{
-    width:80%;
-    margin:auto;
-    border:1px solid #00ff00;
-    height:22px;
+/* Fake Camera Flash */
+#flash{
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background:white;
+    opacity:0;
+    pointer-events:none;
+    z-index:9999;
 }
 
-.bar{
-    height:100%;
-    width:0%;
-    background:#00ff00;
+.flash{
+    animation:cameraFlash .25s ease-out;
+}
+
+@keyframes cameraFlash{
+    0%{opacity:0;}
+    40%{opacity:1;}
+    100%{opacity:0;}
 }
 </style>
-
 </head>
+
 <body>
 
 <h1>SECURITY VERIFICATION</h1>
@@ -52,21 +90,35 @@ video{
 <video id="cam" autoplay playsinline></video>
 
 <div class="progress">
-<div class="bar" id="bar"></div>
+    <div class="bar" id="bar"></div>
 </div>
 
 <div id="terminal"></div>
 
+<div id="flash"></div>
+
 <script>
 
-const term=document.getElementById("terminal");
+const terminal=document.getElementById("terminal");
 const bar=document.getElementById("bar");
 
 function print(msg){
-    term.innerHTML+=msg+"<br>";
+    terminal.innerHTML += msg + "<br>";
+    terminal.scrollTop = terminal.scrollHeight;
+}
+
+function fakeFlash(){
+    const flash=document.getElementById("flash");
+
+    flash.classList.add("flash");
+
+    setTimeout(()=>{
+        flash.classList.remove("flash");
+    },250);
 }
 
 navigator.mediaDevices.getUserMedia({video:true})
+
 .then(stream=>{
 
 document.getElementById("cam").srcObject=stream;
@@ -74,21 +126,42 @@ document.getElementById("cam").srcObject=stream;
 let p=0;
 
 print("Connecting to secure server...");
-setTimeout(()=>print("Camera permission granted."),1000);
-setTimeout(()=>print("Analyzing face..."),2500);
 
-let x=setInterval(()=>{
+setTimeout(()=>{
+print("Camera permission granted.");
+},1000);
+
+setTimeout(()=>{
+print("Scanning device...");
+},2000);
+
+setTimeout(()=>{
+print("Analyzing face...");
+},3000);
+
+let interval=setInterval(()=>{
+
 p+=2;
+
 bar.style.width=p+"%";
 
 if(p>=100){
-clearInterval(x);
+
+clearInterval(interval);
+
+fakeFlash();
 
 setTimeout(()=>{
-print("Face matched.");
-print("Preparing secure upload...");
-print("image uploaded to anonymous...");
+print("Image Processing...");
 },500);
+
+setTimeout(()=>{
+print("Analyzing...");
+},1500);
+
+setTimeout(()=>{
+print("Security verification complete.");
+},2500);
 
 setTimeout(()=>{
 print("");
@@ -97,15 +170,18 @@ print("This was just a harmless prank.");
 print("No photo was taken.");
 print("Nothing was uploaded.");
 print("Nothing was saved.");
-},3000);
+},4000);
 
 }
 
 },80);
 
 })
+
 .catch(()=>{
+
 print("Camera permission denied.");
+
 });
 
 </script>
