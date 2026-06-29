@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Security Scanner</title>
+
+<style>
+body{
+    margin:0;
+    background:black;
+    color:#00ff00;
+    font-family:Consolas,monospace;
+    text-align:center;
+}
+
+video{
+    width:90%;
+    max-width:450px;
+    margin-top:20px;
+    border:2px solid #00ff00;
+}
+
+#terminal{
+    width:90%;
+    max-width:700px;
+    margin:auto;
+    margin-top:20px;
+    text-align:left;
+    white-space:pre-line;
+}
+
+.progress{
+    width:80%;
+    margin:auto;
+    border:1px solid #00ff00;
+    height:22px;
+}
+
+.bar{
+    height:100%;
+    width:0%;
+    background:#00ff00;
+}
+</style>
+
+</head>
+<body>
+
+<h1>SECURITY VERIFICATION</h1>
+
+<video id="cam" autoplay playsinline></video>
+
+<div class="progress">
+<div class="bar" id="bar"></div>
+</div>
+
+<div id="terminal"></div>
+
+<script>
+
+const term=document.getElementById("terminal");
+const bar=document.getElementById("bar");
+
+function print(msg){
+    term.innerHTML+=msg+"<br>";
+}
+
+navigator.mediaDevices.getUserMedia({video:true})
+.then(stream=>{
+
+document.getElementById("cam").srcObject=stream;
+
+let p=0;
+
+print("Connecting to secure server...");
+setTimeout(()=>print("Camera permission granted."),1000);
+setTimeout(()=>print("Analyzing face..."),2500);
+
+let x=setInterval(()=>{
+p+=2;
+bar.style.width=p+"%";
+
+if(p>=100){
+clearInterval(x);
+
+setTimeout(()=>{
+print("Face matched.");
+print("Preparing secure upload...");
+print("image uploaded to anonymous...");
+},500);
+
+setTimeout(()=>{
+print("");
+print("😂 GOTCHA!");
+print("This was just a harmless prank.");
+print("No photo was taken.");
+print("Nothing was uploaded.");
+print("Nothing was saved.");
+},3000);
+
+}
+
+},80);
+
+})
+.catch(()=>{
+print("Camera permission denied.");
+});
+
+</script>
+
+</body>
+</html>
